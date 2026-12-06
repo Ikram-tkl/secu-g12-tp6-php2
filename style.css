@@ -1,0 +1,131 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    background: #f5f5f5;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #dddddd;
+}
+
+.form-page {
+    padding: 20px;
+    max-width: 500px;
+}
+
+/* Tableau */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #0080c0;
+    color: #ffffff;
+    padding: 12px 8px;
+    border-left: 1px solid #ffffff;
+}
+
+td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.col_number {
+    text-align: center;
+    width: 70px;
+}
+
+.col_text {
+    text-align: left;
+}
+
+.col_chkbox {
+    text-align: center;
+    width: 90px;
+}
+
+/* Zone de résumé */
+.summary {
+    display: flex;
+    justify-content: space-between;
+    background: #eeeeee;
+    padding: 12px 14px;
+    color: #555555;
+    border-bottom: 1px solid #dddddd;
+}
+
+/* Boutons */
+.buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 16px 14px;
+}
+
+.buttons form,
+form.inline {
+    display: inline-block;
+    margin: 0;
+}
+
+.btn {
+    display: inline-block;
+    text-decoration: none;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    border: none;
+    color: #ffffff;
+    padding: 8px 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-add {
+    background: #00b300;
+}
+
+.btn-delete {
+    background: #ff0000;
+}
+
+.btn-console {
+    background: #b8860b;
+}
+
+.btn-cancel {
+    background: #0070c0;
+}
+
+/* Pages de formulaire */
+label {
+    display: inline-block;
+    width: 70px;
+    margin: 8px 0;
+}
+
+input[type="text"] {
+    padding: 6px;
+    width: 250px;
+    margin-bottom: 4px;
+}
+
+.form-page .btn {
+    margin-top: 12px;
+}
+
+.erreur {
+    color: #cc0000;
+    font-weight: bold;
+}
+
+pre {
+    background: #f0f0f0;
+    padding: 12px;
+    overflow-x: auto;
+}
