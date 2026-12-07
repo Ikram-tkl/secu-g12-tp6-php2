@@ -1,49 +1,44 @@
 <?php
-session_start();
+/* deletePerson.php : traitement de la suppression
+   Balise PHP : slide 58 */
+session_start();   // slide 125
 
-// Ici on vérifie que la page est bien appelée par un formulaire POST ($_SERVER : slides 76 et 77)
-// et que le tableau existe dans la session (isset : slide 130). Sinon redirection vers index.php
-// (redirection demandée dans l'énoncé du TP, slide 9 du PDF du TP)
-if ($_SERVER["REQUEST_METHOD"] != "POST" || !isset($_SESSION["persons"])) {
-    header('Location: index.php');
-    exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {            // slide 77 + slides 90-93
+    $saisie = isset($_POST['id']) ? trim($_POST['id']) : '';   // slide 130 : trim + isset
+    $persons = $_SESSION['persons'];                    // slide 76 : $_SESSION
+    $total   = count($persons);                         // slide 65
+
+    // On accepte "2" ou "1,3" : explode est une fonction native de chaîne (même famille que substr/strlen, slide 130)
+    $morceaux = explode(',', $saisie);
+    $ids = [];
+    $erreur = false;
+
+    foreach ($morceaux as $m) {                         // slide 69 : foreach
+        $m = trim($m);
+        // Numéro valide = entier compris entre 1 et le nombre de lignes (opérateurs slide 66, is_numeric : famille is_* slide 130)
+        if (is_numeric($m) && $m >= 1 && $m <= $total) {
+            $ids[] = (int) $m;                          // slide 62 : cast
+        } else {
+            $erreur = true;
+        }
+    }
+
+    if ($erreur || count($ids) === 0) {                 // slide 67
+        $_SESSION['flash'] = ['type' => 'error', 'text' => "ID invalide : choisissez un numéro entre 1 et $total."];
+        header('Location: formDelete.php');
+        exit;
+    }
+
+    $ids = array_unique($ids);                          // slide 65 : supprime les doublons
+    rsort($ids);                                        // slide 65 : tri décroissant => on supprime de la fin vers le début
+                                                        // pour que les numéros restants ne soient pas décalés pendant la boucle
+    foreach ($ids as $id) {
+        array_splice($persons, $id - 1, 1);             // slide 65 : array_splice supprime ET réindexe le tableau
+    }
+
+    $_SESSION['persons'] = $persons;                    // on sauvegarde en session
+    $_SESSION['flash'] = ['type' => 'success', 'text' => count($ids) . ' ligne(s) supprimée(s) 🗑️'];
 }
 
-// Ici on récupère l'id envoyé avec POST (vu dans les slides 91 à 93), nettoyé avec trim (slide 130)
-$id = "";
-if (isset($_POST["id"])) {
-    $id = trim($_POST["id"]);
-}
-
-// Ici on valide l'id côté serveur : doit être un entier compris entre 1 et le nombre de lignes
-// (if / elseif : slide 67, opérateurs logiques et de comparaison : slide 66,
-//  count : slide 65, is_numeric : fonction native de test de type comme is_int, slides 62 et 130, casting (int) : slide 62)
-$erreur = "";
-if ($id == "") {
-    $erreur = "L'ID est obligatoire.";
-} elseif (!is_numeric($id) || (int)$id != $id) {
-    $erreur = "L'ID doit être un nombre entier.";
-} elseif ($id < 1 || $id > count($_SESSION["persons"])) {
-    $erreur = "Aucune ligne avec cet ID.";
-}
-
-if ($erreur != "") {
-    // ID invalide : on garde le message dans la session (slide 125) et on revient au formulaire
-    $_SESSION["erreur"] = $erreur;
-    header('Location: formDelete.php');
-    exit;
-}
-
-// ID valide : le numéro affiché commence à 1, mais les index du tableau commencent à 0 (slide 63)
-$index = (int)$id - 1;
-
-// Ici on supprime la case du tableau avec unset
-unset($_SESSION["persons"][$index]);
-
-// Ici on réorganise les index (0, 1, 2...) avec array_values (vue dans le slide 65)
-// pour que les numéros restent continus après la suppression
-$_SESSION["persons"] = array_values($_SESSION["persons"]);
-
-// Ici on redirige vers index.php (redirection de l'énoncé du TP, slide 9 du PDF du TP)
-header('Location: index.php');
+header('Location: index.php');                          // énoncé slide 9
 exit;

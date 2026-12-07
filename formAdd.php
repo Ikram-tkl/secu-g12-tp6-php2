@@ -1,49 +1,48 @@
 <?php
-session_start();
+/* formAdd.php : formulaire d'insertion (énoncé slide 8)
+   Balise PHP : slide 58 */
+session_start();   // slide 125 : récupérer la session (message d'erreur + anciennes valeurs)
 
-// Ici on récupère un éventuel message d'erreur laissé dans la session par addPerson.php
-// (isset : slide 130, $_SESSION : slide 125, condition if : slide 67)
-$erreur = "";
-if (isset($_SESSION["erreur"])) {
-    $erreur = $_SESSION["erreur"];
-    unset($_SESSION["erreur"]); // on supprime le message pour ne l'afficher qu'une seule fois
-}
+// Valeurs précédemment saisies si la validation a échoué (superglobale $_SESSION : slide 76)
+$old   = isset($_SESSION['old']) ? $_SESSION['old'] : ['nom' => '', 'prenom' => '', 'points' => ''];  // ternaire slide 130
+$flash = isset($_SESSION['flash']) ? $_SESSION['flash'] : null;
+unset($_SESSION['old'], $_SESSION['flash']);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Ajouter une personne</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container form-page">
-        <h2>Ajouter une personne</h2>
+<div class="bg-blob blob1"></div><div class="bg-blob blob2"></div><div class="bg-blob blob3"></div>
 
-        <?php
-        // Ici on affiche l'erreur seulement s'il y en a une (condition vue dans le slide 67, opérateur != vu dans le slide 66)
-        if ($erreur != "") {
-            echo '<p class="erreur">' . htmlspecialchars($erreur) . '</p>';
-        }
-        ?>
+<main class="card card-small">
+    <h1>➕ Ajouter une personne</h1>
+    <p class="subtitle">Remplissez les champs puis validez.</p>
 
-        <!-- Ici l'attribut action envoie les données vers addPerson.php (slide 83)
-             avec la méthode POST (slides 91 et 92) ; les attributs name seront les clés de $_POST -->
-        <form action="addPerson.php" method="POST">
-            <label>Nom:</label>
-            <input type="text" name="nom"><br>
+    <?php if ($flash !== null) { // slide 67 ?>
+        <div class="toast <?php echo $flash['type']; ?>"><?php echo htmlspecialchars($flash['text']); ?></div>
+    <?php } ?>
 
-            <label>Prénom:</label>
-            <input type="text" name="prenom"><br>
-
-            <label>Points:</label>
-            <input type="text" name="points"><br>
-
-            <button type="submit" class="btn btn-add">Ajouter</button>
-            <!-- Bouton Annuler : simple lien HTML qui retourne vers index.php sans rien envoyer -->
+    <!-- Slides 90-93 : envoi avec POST vers la page de traitement addPerson.php (names exigés : nom, prenom, points) -->
+    <form action="addPerson.php" method="post" class="form">
+        <label>Nom
+            <input type="text" name="nom" placeholder="ex. Benali" value="<?php echo htmlspecialchars($old['nom']); ?>" required autofocus>
+        </label>
+        <label>Prénom
+            <input type="text" name="prenom" placeholder="ex. Amine" value="<?php echo htmlspecialchars($old['prenom']); ?>" required>
+        </label>
+        <label>Points
+            <input type="number" name="points" min="0" placeholder="ex. 12" value="<?php echo htmlspecialchars($old['points']); ?>" required>
+        </label>
+        <div class="actions">
             <a href="index.php" class="btn btn-cancel">Annuler</a>
-        </form>
-
-    </div>
+            <button type="submit" class="btn btn-add">Ajouter</button>
+        </div>
+    </form>
+</main>
 </body>
 </html>

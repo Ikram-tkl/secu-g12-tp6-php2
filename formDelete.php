@@ -1,43 +1,50 @@
 <?php
-session_start();
+/* formDelete.php : formulaire de suppression (énoncé slide 9)
+   Balise PHP : slide 58 */
+session_start();   // slide 125
 
-// Ici on récupère un éventuel message d'erreur laissé dans la session par deletePerson.php
-// (isset : slide 130, $_SESSION : slide 125, condition if : slide 67)
-$erreur = "";
-if (isset($_SESSION["erreur"])) {
-    $erreur = $_SESSION["erreur"];
-    unset($_SESSION["erreur"]); // on supprime le message pour ne l'afficher qu'une seule fois
-}
+$persons = isset($_SESSION['persons']) ? $_SESSION['persons'] : [];   // slide 64 / 130
+// Slides 80-89 : $_GET. index.php peut transmettre les lignes cochées : formDelete.php?id=1,3
+$idPreRempli = isset($_GET['id']) ? $_GET['id'] : '';
+$flash = isset($_SESSION['flash']) ? $_SESSION['flash'] : null;
+unset($_SESSION['flash']);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Supprimer une personne</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container form-page">
-        <h2>Supprimer une personne</h2>
+<div class="bg-blob blob1"></div><div class="bg-blob blob2"></div><div class="bg-blob blob3"></div>
 
-        <?php
-        // Ici on affiche l'erreur seulement s'il y en a une (condition vue dans le slide 67)
-        if ($erreur != "") {
-            echo '<p class="erreur">' . htmlspecialchars($erreur) . '</p>';
-        }
-        ?>
+<main class="card card-small">
+    <h1>🗑️ Supprimer</h1>
+    <p class="subtitle">Saisissez le numéro de la ligne (ou plusieurs : <b>1,3</b>).</p>
 
-        <!-- Ici l'attribut action envoie les données vers deletePerson.php (slide 83)
-             avec la méthode POST (slides 91 et 92) ; l'attribut name="id" sera la clé dans $_POST -->
-        <form action="deletePerson.php" method="POST">
-            <label>ID:</label>
-            <input type="text" name="id"><br>
+    <?php if ($flash !== null) { // slide 67 ?>
+        <div class="toast <?php echo $flash['type']; ?>"><?php echo htmlspecialchars($flash['text']); ?></div>
+    <?php } ?>
 
-            <button type="submit" class="btn btn-delete">Supprimer</button>
-            <!-- Bouton Annuler : simple lien HTML qui retourne vers index.php sans rien envoyer -->
-            <a href="index.php" class="btn btn-cancel">Annuler</a>
-        </form>
-
+    <!-- Rappel visuel des lignes existantes : foreach, slide 69 -->
+    <div class="chips">
+        <?php foreach ($persons as $i => $p) { ?>
+            <span class="chip"><b><?php echo $i + 1; ?></b> <?php echo htmlspecialchars($p['prenom'] . ' ' . $p['nom']); ?></span>
+        <?php } ?>
     </div>
+
+    <!-- Slides 90-93 : POST vers deletePerson.php (name exigé : id) -->
+    <form action="deletePerson.php" method="post" class="form">
+        <label>ID
+            <input type="text" name="id" placeholder="ex. 2 ou 1,3" value="<?php echo htmlspecialchars($idPreRempli); ?>" required autofocus>
+        </label>
+        <div class="actions">
+            <a href="index.php" class="btn btn-cancel">Annuler</a>
+            <button type="submit" class="btn btn-delete">Supprimer</button>
+        </div>
+    </form>
+</main>
 </body>
 </html>
